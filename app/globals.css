@@ -112,9 +112,14 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:12px}dt{op
 .row{display:flex;gap:18px;font-size:13px}
 .row input{border:0;border-bottom:1px solid #0004;background:none;padding:8px 0;font:inherit;flex:1;outline:0;transition:border-color .3s}.row input:focus{border-color:var(--red)}
 textarea{width:100%;height:120px;margin:22px 0 14px;border:1px solid #0003;background:none;padding:14px;font:inherit;font-size:13px;resize:none;outline:0;transition:border-color .3s}textarea:focus{border-color:var(--red)}
+#contacts .contact-status{min-height:1em;margin-top:8px;color:var(--red);font-size:11px}
+#contacts .contact-status[data-state="success"]{color:#2e6d4d}
+#contacts #send:disabled{cursor:wait;opacity:.6}
 .meta{display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px}.meta b{color:var(--red);font-weight:500}
 
 @media(max-width:1050px) and (min-width:801px){#title{font-size:4.5vw}}
 @media(max-width:800px){#project,#about{grid-template-columns:1fr;overflow:auto}#project aside{border-radius:0}#about .photo{height:45vh}.card{width:55vw;margin-left:-27%}
  #title{flex-direction:column;align-items:flex-start;top:16%;font-size:12vw;white-space:normal}#h3d .fg{width:100vw;left:0}}
+@media(max-width:800px){#contacts{display:block;overflow-y:auto;overflow-x:hidden;padding:70px 0 28px}#contacts .wrap{margin:0 auto}}
+@media(max-height:700px) and (min-width:801px){#contacts{display:block;overflow-y:auto;overflow-x:hidden;padding:60px 0 28px}#contacts .wrap{margin:0 auto}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}

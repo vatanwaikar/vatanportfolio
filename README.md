@@ -23,3 +23,11 @@ The current portfolio uses one App Router route with in-page views. View changes
 `/` URL and are recorded in browser history so Back and Forward restore the selected view.
 A genuine rotating full-body character requires a rigged 3D model of Vatan; the repository currently
 contains only a portrait image.
+
+## Contact form email
+
+The contact form sends submissions through the Resend API from the server; the recipient is fixed
+to `vatanwaikar@gmail.com`. Copy `.env.example` to `.env.local` and set `RESEND_API_KEY`.
+`RESEND_FROM_EMAIL` must be a sender accepted by your Resend account. The example uses Resend's
+test sender; verify a sender domain in Resend and use its address for production delivery.
+Configure the same variables in your deployment environment. `.env.local` is ignored by Git.

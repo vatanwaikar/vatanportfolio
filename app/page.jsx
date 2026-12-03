@@ -112,8 +112,8 @@ export default function Home() {
       cleanups.push(() => target.removeEventListener(type, handler, options));
     };
 
-    $("#lnk").href = "https://www.linkedin.com/in/YOUR-HANDLE";
-    $("#gh").href = "https://github.com/YOUR-HANDLE";
+    $("#lnk").href = "https://www.linkedin.com/in/vatanwaikar/";
+    $("#gh").href = "https://github.com/vatanwaikar";
 
     function stagger(root) {
       $$(".rise", root).forEach((el, index) => el.style.setProperty("--i", index));
@@ -607,9 +607,49 @@ export default function Home() {
         timeZone: "Asia/Kolkata",
       })}`;
     }, 1000);
-    listen($("#send"), "click", () => {
-      const body = encodeURIComponent(`${$("#fm").value}\n\nFrom: ${$("#fn").value} (${$("#fe").value})`);
-      window.location.href = `mailto:vatanwaikar@gmail.com?subject=Project enquiry&body=${body}`;
+    listen($("#contactForm"), "submit", async (event) => {
+      event.preventDefault();
+      const form = $("#contactForm");
+      const sendButton = $("#send");
+      const status = $("#contactStatus");
+      const label = sendButton.textContent;
+
+      sendButton.disabled = true;
+      sendButton.textContent = "Sending...";
+      status.textContent = "";
+      status.dataset.state = "";
+
+      try {
+        const response = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: $("#fn").value.trim(),
+            email: $("#fe").value.trim(),
+            message: $("#fm").value.trim(),
+          }),
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          status.dataset.state = "error";
+          status.textContent =
+            typeof result.error === "string"
+              ? result.error
+              : "Your message could not be sent. Please try again.";
+          return;
+        }
+
+        status.dataset.state = "success";
+        status.textContent = "Thanks — your message has been sent.";
+        form.reset();
+      } catch (error) {
+        console.error("Contact form submission failed:", error);
+        status.dataset.state = "error";
+        status.textContent = "Could not send right now. Please try again or email directly.";
+      } finally {
+        sendButton.disabled = false;
+        sendButton.textContent = label;
+      }
     });
 
     cleanups.push(() => {
@@ -723,12 +763,15 @@ export default function Home() {
             <a className="rise" href="https://github.com/" target="_blank" rel="noopener" id="gh">GitHub</a>
             <a className="rise" href="mailto:vatanwaikar@gmail.com">Email</a>
           </div>
-          <div className="row rise">
-            <input id="fn" placeholder="Name" />
-            <input id="fe" placeholder="Reply to: name@mail.com" />
-          </div>
-          <textarea className="rise" id="fm" placeholder="Tell me about your project" />
-          <button className="cta rise" style={{ width: "100%" }} id="send">Send by email</button>
+          <form id="contactForm">
+            <div className="row rise">
+              <input id="fn" name="name" autoComplete="name" aria-label="Name" placeholder="Name" maxLength={120} required />
+              <input id="fe" name="email" type="email" autoComplete="email" aria-label="Your email address" placeholder="Reply to: name@mail.com" maxLength={254} required />
+            </div>
+            <textarea className="rise" id="fm" name="message" aria-label="Project message" placeholder="Tell me about your project" maxLength={5000} required />
+            <button className="cta rise" style={{ width: "100%" }} id="send" type="submit">Send by email</button>
+            <p className="contact-status" id="contactStatus" role="status" aria-live="polite" />
+          </form>
         </div>
       </section>
     </>
