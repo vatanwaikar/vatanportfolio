@@ -149,10 +149,13 @@ export default function Home() {
     grainContext.putImageData(grainData, 0, 0);
     $(".grain").style.backgroundImage = `url(${grain.toDataURL()})`;
 
+    const viewIds = new Set(["home", "portfolio", "project", "about", "contacts"]);
+    const filterIds = new Set(["all", "project", "work"]);
     let currentView = "home";
     let enter = 0;
-    function go(id) {
-      if (id === currentView) return;
+    let currentProjectName = null;
+
+    function showView(id) {
       currentView = id;
       if (id === "portfolio") enter = performance.now();
       $$(".view").forEach((view) => view.classList.toggle("on", view.id === id));
@@ -164,9 +167,86 @@ export default function Home() {
       );
     }
 
+    function go(id, options = {}) {
+      if (!viewIds.has(id)) return;
+
+      const projectName = id === "project"
+        ? options.projectName || currentProjectName
+        : null;
+      const filterName = options.filterName ?? (id === "portfolio" ? filter : null);
+      const sameDestination =
+        id === currentView &&
+        (id !== "project" || projectName === currentProjectName) &&
+        (filterName === null || filterName === filter);
+      if (sameDestination && !options.force) return;
+
+      if (id === "project" && projectName) {
+        const project = projects.find((item) => item.n === projectName);
+        if (project) setProjectContent(project);
+      }
+
+      if (options.pushHistory !== false) {
+        const existingState = window.history.state;
+        const historyState = existingState && typeof existingState === "object"
+          ? existingState
+          : {};
+        window.history.pushState(
+          {
+            ...historyState,
+            __portfolioView: id,
+            __portfolioProject: projectName,
+            __portfolioFilter: filterName,
+          },
+          "",
+          window.location.href,
+        );
+      }
+
+      if (filterName !== null) {
+        filter = filterName;
+        $$(".filters b").forEach((button) =>
+          button.classList.toggle("on", button.dataset.f === filter),
+        );
+        buildCards();
+      }
+      showView(id);
+    }
+
+    const initialHistoryState = window.history.state;
+    const preservedHistoryState =
+      initialHistoryState && typeof initialHistoryState === "object"
+        ? initialHistoryState
+        : {};
+    window.history.replaceState(
+      {
+        ...preservedHistoryState,
+        __portfolioView: "home",
+        __portfolioProject: null,
+        __portfolioFilter: "all",
+      },
+      "",
+      window.location.href,
+    );
+    showView("home");
+
     listen(document, "click", (event) => {
       const trigger = event.target.closest("[data-go]");
       if (trigger) go(trigger.dataset.go);
+    });
+    listen(window, "popstate", (event) => {
+      const state = event.state;
+      const id = viewIds.has(state?.__portfolioView) ? state.__portfolioView : "home";
+      const projectName = id === "project" ? state?.__portfolioProject : null;
+      const filterName =
+        id === "portfolio" && filterIds.has(state?.__portfolioFilter)
+          ? state.__portfolioFilter
+          : null;
+      go(id, {
+        pushHistory: false,
+        projectName,
+        filterName,
+        force: filterName !== null && filterName !== filter,
+      });
     });
     listen(window, "wheel", (event) => {
       if (currentView === "home" && event.deltaY > 20) go("portfolio");
@@ -201,7 +281,8 @@ export default function Home() {
     let cards = [];
     let list = [];
 
-    function openProject(project) {
+    function setProjectContent(project) {
+      currentProjectName = project.n;
       $("#pArt").style.background = project.c;
       $("#pArt").textContent = project.n;
       $("#pName").textContent = project.n;
@@ -210,7 +291,10 @@ export default function Home() {
       $("#pMeta").innerHTML = project.meta
         .map(([term, value]) => `<dt>${term}</dt><dd>${value}</dd>`)
         .join("");
-      go("project");
+    }
+
+    function openProject(project) {
+      go("project", { projectName: project.n });
     }
 
     function buildCards() {
@@ -234,9 +318,9 @@ export default function Home() {
     buildCards();
     $$(".filters b").forEach((button) => {
       listen(button, "click", () => {
-        $$(".filters b").forEach((item) => item.classList.toggle("on", item === button));
-        filter = button.dataset.f;
-        buildCards();
+        if (button.dataset.f !== filter) {
+          go("portfolio", { force: true, filterName: button.dataset.f });
+        }
       });
     });
     const clamp = (value) => Math.max(0, Math.min(cards.length - 1, value));

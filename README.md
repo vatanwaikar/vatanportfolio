@@ -18,3 +18,8 @@ production build and `npm start` to serve it.
 - Edit the About content and skills in `app/page.jsx`.
 - Change colors, layout, and animation styling in `app/globals.css`.
 - Replace `public/vatan.jpg` with the portrait to use on the Home and About sections.
+
+The current portfolio uses one App Router route with in-page views. View changes preserve the
+`/` URL and are recorded in browser history so Back and Forward restore the selected view.
+A genuine rotating full-body character requires a rigged 3D model of Vatan; the repository currently
+contains only a portrait image.
